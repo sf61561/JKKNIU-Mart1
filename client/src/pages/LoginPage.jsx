@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
+import AuthContext from '../Context/AuthContext';
 import { FaEnvelope, FaLock, FaGoogle, FaFacebookF, FaTwitter, FaUser, FaEye, FaEyeSlash, FaUserCircle, FaStore, FaUserShield } from 'react-icons/fa';
 import { Navigate, useNavigate } from 'react-router-dom';
 
@@ -8,6 +9,17 @@ const LoginPage = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [userType, setUserType] = useState('customer'); // customer, seller, admin
     const navigate = useNavigate();
+    const { user, userType: loggedInRole, loading } = useContext(AuthContext);
+
+    // If already logged in as admin or seller, automatically redirect to portal
+    if (!loading) {
+        if (loggedInRole === 'admin' || user?.user_type === 'admin') {
+            return <Navigate to="/admin/dashboard" replace />;
+        }
+        if (loggedInRole === 'seller' || user?.user_type === 'seller') {
+            return <Navigate to="/seller/dashboard" replace />;
+        }
+    }
     const handleSubmit = (e) => {
         e.preventDefault();
         if(userType==='admin'){

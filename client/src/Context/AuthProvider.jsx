@@ -1,43 +1,80 @@
-import React from 'react';
-import { useState } from 'react';
-import { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import AuthContext from './AuthContext';
-import { Navigate } from 'react-router-dom';
 
 const AuthProvider = ({ children }) => {
-    const [user,setUser]=useState(null);
-    const [userType,setUserType]=useState(null);
-    const [loading,setLoading]=useState(true);
+    // Read from localStorage on startup so admin/user role is instantly available
+    const [user, setUser] = useState(() => {
+        try {
+            const cached = localStorage.getItem('jkkniu_user');
+            return cached ? JSON.parse(cached) : null;
+        } catch {
+            return null;
+        }
+    });
+
+    const [userType, setUserType] = useState(() => {
+        return localStorage.getItem('jkkniu_user_role') || null;
+    });
+
+    const [loading, setLoading] = useState(true);
+
     useEffect(() => {
         fetch('http://localhost:3000/user', {
             method: 'GET',
             credentials: 'include'
         })
-        .then(res=>res.json())
-        .then(data => {
-            setUser(data);
-            setUserType(data.user_type);
-            setLoading(false);
+        .then(res => {
+            if (!res.ok) throw new Error('Not authenticated');
+            return res.json();
         })
-        .catch(err => {
-            console.error(err);
+        .then(data => {
+            if (data && data.user_type) {
+                setUser(data);
+                setUserType(data.user_type);
+                try {
+                    localStorage.setItem('jkkniu_user', JSON.stringify(data));
+                    localStorage.setItem('jkkniu_user_role', data.user_type);
+                } catch (e) {
+                    console.error('Storage error:', e);
+                }
+            } else {
+                setUser(null);
+                setUserType(null);
+                localStorage.removeItem('jkkniu_user');
+                localStorage.removeItem('jkkniu_user_role');
+            }
+        })
+        .catch(() => {
+            setUser(null);
+            setUserType(null);
+            localStorage.removeItem('jkkniu_user');
+            localStorage.removeItem('jkkniu_user_role');
+        })
+        .finally(() => {
             setLoading(false);
         });
-    }, [])
+    }, []);
+
     function logout() {
+        try {
+            localStorage.removeItem('jkkniu_user');
+            localStorage.removeItem('jkkniu_user_role');
+        } catch (e) {
+            console.error(e);
+        }
+        setUser(null);
+        setUserType(null);
+
         fetch('http://localhost:3000/logout', {
             method: 'GET',
             credentials: 'include'
-        })
-        .then(() => {
-            setUser(null);
-            Navigate('/')
-        })
-        window.location.assign("/auth/login");
+        }).finally(() => {
+            window.location.assign("/auth/login");
+        });
     }
-    console.log("User in AuthProvider:", user);
+
     return (
-        <AuthContext.Provider value={{user, userType, logout, loading}}>
+        <AuthContext.Provider value={{ user, userType, logout, loading }}>
             {children}
         </AuthContext.Provider>
     );

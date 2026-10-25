@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import Mainlayout from "../layouts/Mainlayout.jsx";
 import Home from "../pages/Home.jsx";
 import Authlayout from "../layouts/Authlayout.jsx";
@@ -36,7 +36,7 @@ import TrackOrder from "../features/TrackOrder.jsx";
 import ProductReview from "../features/ProductReview.jsx";
 
 
-const router =createBrowserRouter([
+const router = createBrowserRouter([
     {
         path:'/',
         element: <Mainlayout />,
@@ -114,6 +114,10 @@ const router =createBrowserRouter([
         element:<AdminLayout />,
         children:[
             {
+                index: true,
+                element: <Navigate to="/admin/dashboard" replace />
+            },
+            {
                 path:'/admin/dashboard',
                 element:<AdminDashboard />
             },
@@ -148,6 +152,10 @@ const router =createBrowserRouter([
         element:<SellerLayout />,
         children:[
             {
+                index: true,
+                element: <Navigate to="/seller/dashboard" replace />
+            },
+            {
                 path:'/seller/dashboard',
                 element:<SellerDashboard />
             },
@@ -181,6 +189,6 @@ const router =createBrowserRouter([
             }
         ]
     }
-])
+]);
 
 export default router;

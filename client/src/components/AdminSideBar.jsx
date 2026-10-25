@@ -14,8 +14,10 @@ import {
     FaChevronRight
 } from 'react-icons/fa';
 
-const AdminSideBar = () => {
-    const [isCollapsed, setIsCollapsed] = useState(false);
+const AdminSideBar = ({ isCollapsed: controlledCollapsed, setIsCollapsed: setControlledCollapsed }) => {
+    const [localCollapsed, setLocalCollapsed] = useState(false);
+    const isCollapsed = controlledCollapsed !== undefined ? controlledCollapsed : localCollapsed;
+    const setIsCollapsed = setControlledCollapsed || setLocalCollapsed;
 
     const menuItems = [
         { 

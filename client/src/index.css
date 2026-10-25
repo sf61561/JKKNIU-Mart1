@@ -1,4 +1,19 @@
 @import "tailwindcss";
 @plugin "daisyui" {
    themes: light --default;
- };
+};
+
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+@media print {
+  aside, nav, .btn, button {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}
